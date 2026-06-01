@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: rustfmt, clippy, smoke test
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --benches -- -D warnings
+      # Build every bench and run each once (criterion `--test`): no measurement
+      # and no numbers reported — CI is far too noisy for real benchmarking.
+      # This only checks that the benches still compile and run. Pure-Rust
+      # backends only; the rug/GMP backend is covered by the `gmp` job.
+      - run: cargo bench -- --test
+
+  gmp:
+    name: smoke test with rug (GMP)
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v4
+      # rug builds GMP/MPFR/MPC from source (gmp-mpfr-sys); it needs m4 in
+      # addition to the C toolchain already on the runner.
+      - run: sudo apt-get update && sudo apt-get install -y m4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo bench --features gmp -- --test

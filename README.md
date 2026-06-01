@@ -63,5 +63,10 @@ cargo bench -- --test
 
 ## License
 
-Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), matching
-the dashu project these benchmarks came from.
+All code in this repository is [MIT](LICENSE-MIT) licensed (© David R. MacIver).
+
+Note: the optional `gmp` feature links against [GMP](https://gmplib.org/), which
+is licensed under the LGPL (v3) / GPL (v2). Building with `--features gmp` therefore
+produces a binary that, taken as a whole, must be used and distributed under the
+LGPL. The default build does not enable `gmp` and links nothing under the LGPL —
+only the MIT terms apply to the code itself.
