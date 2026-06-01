@@ -45,6 +45,21 @@ A sample run of the full suite (Apple M2 Max) is written up in
 [`benchmark-report.md`](benchmark-report.md); regenerate it with
 `scripts/gen_report.py` after a run (see the script header).
 
+## Tests
+
+[`tests/stateful.rs`](tests/stateful.rs) is a differential test built on the
+same traits as the benchmarks. A `MultiUnsigned` / `MultiSigned` value holds the
+same integer in *every* library at once; each trait operation is applied to all
+of them and the results are cross-checked, so any divergence panics with a
+shrinkable counterexample. Two [hegel](https://github.com/hegeldev/hegel-rust)
+state machines build up a pool of these values and drive them through every
+operation the benchmarks measure.
+
+```sh
+cargo test                  # pure-Rust libraries
+cargo test --features gmp   # include rug (GMP)
+```
+
 ## Usage
 
 ```sh

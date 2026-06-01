@@ -9,6 +9,8 @@
 
 #![allow(dead_code)]
 
+pub mod multi;
+
 use dashu_int::{IBig, UBig};
 use rand_v08::prelude::*;
 use rand_v08::rngs::StdRng;

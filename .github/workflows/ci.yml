@@ -9,7 +9,7 @@ env:
 
 jobs:
   check:
-    name: rustfmt, clippy, smoke test
+    name: rustfmt, clippy, tests, smoke test
     runs-on: ubuntu-latest
     env:
       RUSTFLAGS: -D warnings
@@ -19,7 +19,10 @@ jobs:
         with:
           components: rustfmt, clippy
       - run: cargo fmt --check
-      - run: cargo clippy --benches -- -D warnings
+      - run: cargo clippy --all-targets -- -D warnings
+      # Differential stateful tests: every trait operation is run through every
+      # pure-Rust library at once and cross-checked for agreement.
+      - run: cargo test
       # Build every bench and run each once (criterion `--test`): no measurement
       # and no numbers reported — CI is far too noisy for real benchmarking.
       # This only checks that the benches still compile and run. Pure-Rust
@@ -37,4 +40,6 @@ jobs:
       # addition to the C toolchain already on the runner.
       - run: sudo apt-get update && sudo apt-get install -y m4
       - uses: dtolnay/rust-toolchain@stable
+      # Run the differential tests with rug included (all five libraries).
+      - run: cargo test --features gmp
       - run: cargo bench --features gmp -- --test
